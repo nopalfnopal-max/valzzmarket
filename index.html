@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VALZZ MARKET v1</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&family=Oxanium:wght@300;400;500;600;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+/* ╔══════════════════════════════════════════╗
+   ║         ROOT VARIABLES & RESET           ║
+   ╚══════════════════════════════════════════╝ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:       #050810;
+  --bg1:      #090e1a;
+  --bg2:      #0d1424;
+  --bg3:      #111c30;
+  --o:        #ff7a00;   /* orange */
+  --ob:       #ff4500;   /* orange-bright */
+  --oa:       #ffaa33;   /* orange-amber */
+  --b:        #00aaff;   /* blue */
+  --bb:       #00d4ff;   /* blue-bright */
+  --bd:       #0066cc;   /* blue-dark */
+  --w:        #ffffff;
+  --txt:      #c5d8ee;
+  --txt2:     #4a6a8a;
+  --brd:      #152035;
+  --r:        14px;
+}
+
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--txt);
+  font-family:'Rajdhani',sans-serif;
+  min-height:100vh;
+  overflow-x:hidden;
+  font-size:16px;
+}
+
+/* ╔══════════════════════════════════════════╗
+   ║         ANIMATED BACKGROUND              ║
+   ╚══════════════════════════════════════════╝ */
+#bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+/* Aurora glow blobs */
+.aurora{position:fixed;z-index:0;pointer-events:none;border-radius:50%;filter:blur(80px);opacity:.12;animation:drift 12s ease-in-out infinite alternate}
+.aurora-1{width:600px;height:600px;background:radial-gradient(circle,var(--o),transparent 70%);top:-200px;left:-100px;animation-duration:14s}
+.aurora-2{width:500px;height:500px;background:radial-gradient(circle,var(--b),transparent 70%);bottom:-150px;right:-100px;animation-duration:18s;animation-delay:-6s}
+.aurora-3{width:400px;height:400px;background:radial-gradient(circle,var(--ob),transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%);animation-duration:10s;animation-delay:-3s;opacity:.07}
+@keyframes drift{
+  0%{transform:translate(0,0) scale(1)}
+  33%{transform:translate(40px,-30px) scale(1.1)}
+  66%{transform:translate(-20px,50px) scale(.95)}
+  100%{transform:translate(30px,20px) scale(1.05)}
+}
+
+/* Grid lines */
+.grid-bg{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(0,170,255,.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,170,255,.04) 1px,transparent 1px);
+  background-size:50px 50px;
+  animation:gridShift 20s linear infinite;
+}
+@keyframes gridShift{to{background-position:50px 50px}}
+
+/* Scan line */
+.scanline{
+  position:fixed;top:-100%;left:0;right:0;height:200%;z-index:0;pointer-events:none;
+  background:linear-gradient(transparent 50%,rgba(0,170,255,.012) 50%);
+  background-size:100% 4px;
+  animation:scan 8s linear infinite;
+}
+@keyframes scan{to{transform:translateY(50%)}}
+
+/* ╔══════════════════════════════════════════╗
+   ║         LAYOUT WRAPPER                   ║
+   ╚══════════════════════════════════════════╝ */
+.wrap{position:relative;z-index:2}
+
+/* ╔══════════════════════════════════════════╗
+   ║         HEADER                           ║
+   ╚══════════════════════════════════════════╝ */
+header{
+  text-align:center;
+  padding:clamp(50px,8vw,90px) 20px clamp(40px,6vw,60px);
+  position:relative;
+}
+
+/* Version badge */
+.v-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(255,122,0,.08);
+  border:1px solid rgba(255,122,0,.3);
+  border-radius:999px;
+  padding:5px 16px;
+  font-family:'Share Tech Mono',monospace;
+  font-size:.68rem;letter-spacing:.2em;color:var(--oa);
+  text-transform:uppercase;margin-bottom:24px;
+  animation:popIn .5s cubic-bezier(.34,1.56,.64,1) both;
+}
+.v-badge .live-dot{
+  width:7px;height:7px;border-radius:50%;
+  background:var(--o);position:relative;
+}
+.v-badge .live-dot::after{
+  content:'';position:absolute;inset:-3px;border-radius:50%;
+  border:1.5px solid var(--o);
+  animation:ripple 1.8s ease-out infinite;
+}
+@keyframes ripple{0%{transform:scale(.8);opacity:1}100%{transform:scale(2.5);opacity:0}}
+@keyframes popIn{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* Main title */
+.main-title{
+  font-family:'Oxanium',sans-serif;
+  font-weight:800;
+  font-size:clamp(2rem,10vw,5.5rem);
+  line-height:1;
+  letter-spacing:-.01em;
+  margin-bottom:10px;
+  animation:slideUp .6s .15s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes slideUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+
+.title-v{
+  background:linear-gradient(135deg,var(--o) 0%,var(--oa) 50%,var(--ob) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  filter:drop-shadow(0 0 35px rgba(255,122,0,.6));
+  display:inline-block;
+}
+.title-m{
+  background:linear-gradient(135deg,var(--bb) 0%,var(--b) 50%,var(--bd) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  filter:drop-shadow(0 0 25px rgba(0,170,255,.5));
+  display:inline-block;
+}
+.title-v1{
+  background:linear-gradient(135deg,var(--o),transparent);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  font-size:.55em;vertical-align:middle;margin-left:4px;opacity:.7;
+}
+
+/* Subtitle typewriter */
+.subtitle{
+  font-size:clamp(.85rem,2.5vw,1.1rem);
+  font-weight:400;color:var(--txt2);
+  letter-spacing:.12em;text-transform:uppercase;
+  margin-top:12px;
+  animation:slideUp .6s .28s cubic-bezier(.22,1,.36,1) both;
+  min-height:1.5em;
+}
+
+/* Divider */
+.hd-divider{
+  display:flex;align-items:center;justify-content:center;gap:14px;
+  margin:28px auto 0;
+  animation:slideUp .6s .38s cubic-bezier(.22,1,.36,1) both;
+}
+.hd-divider .line{height:1px;width:clamp(40px,8vw,90px);background:linear-gradient(90deg,transparent,var(--o))}
+.hd-divider .line.r{background:linear-gradient(90deg,var(--b),transparent)}
+.hd-divider .diamond{
+  width:8px;height:8px;background:var(--o);
+  transform:rotate(45deg);
+  box-shadow:0 0 12px var(--o);
+  animation:pulse 2s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{box-shadow:0 0 8px var(--o)}50%{box-shadow:0 0 22px var(--o),0 0 40px rgba(255,122,0,.4)}}
+
+/* ╔══════════════════════════════════════════╗
+   ║         METHOD CARDS                     ║
+   ╚══════════════════════════════════════════╝ */
+.cards{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:20px;
+  max-width:860px;
+  margin:0 auto;
+  padding:0 20px 80px;
+}
+@media(max-width:640px){.cards{grid-template-columns:1fr;gap:16px;padding:0 16px 70px}}
+
+.card{
+  position:relative;
+  background:var(--bg1);
+  border-radius:20px;
+  border:1px solid var(--brd);
+  padding:clamp(24px,4vw,36px) clamp(20px,3vw,30px) clamp(22px,3vw,30px);
+  display:flex;flex-direction:column;gap:16px;
+  overflow:hidden;
+  transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s,border-color .3s;
+  animation:cardIn .7s cubic-bezier(.22,1,.36,1) both;
+  cursor:default;
+  transform-style:preserve-3d;
+}
+.card:nth-child(2){animation-delay:.14s}
+@keyframes cardIn{from{opacity:0;transform:translateY(50px) scale(.95)}to{opacity:1;transform:none}}
+
+/* 3D tilt */
+.card:hover{transform:perspective(800px) rotateX(-2deg) rotateY(2deg) translateY(-8px)}
+.card.purp-card:hover{transform:perspective(800px) rotateX(-2deg) rotateY(-2deg) translateY(-8px)}
+
+/* Top accent */
+.card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  border-radius:20px 20px 0 0;
+  transition:height .3s;
+}
+.card:hover::before{height:4px}
+.card.orange-card::before{background:linear-gradient(90deg,var(--ob),var(--o),var(--oa),var(--o),var(--ob));background-size:200% 100%;animation:flowGrad 3s linear infinite}
+.card.purp-card::before{background:linear-gradient(90deg,var(--bd),var(--b),var(--bb),var(--b),var(--bd));background-size:200% 100%;animation:flowGrad 3s linear infinite}
+@keyframes flowGrad{0%{background-position:0%}100%{background-position:200%}}
+
+/* Glow on hover */
+.orange-card:hover{border-color:rgba(255,122,0,.4);box-shadow:0 24px 70px rgba(255,122,0,.15),inset 0 0 50px rgba(255,122,0,.03)}
+.purp-card:hover{border-color:rgba(0,170,255,.4);box-shadow:0 24px 70px rgba(0,170,255,.15),inset 0 0 50px rgba(0,170,255,.03)}
+
+/* Corner tag */
+.tag{
+  position:absolute;top:14px;right:16px;
+  font-family:'Share Tech Mono',monospace;font-size:.58rem;
+  letter-spacing:.15em;padding:3px 11px;border-radius:999px;border:1px solid;
+  text-transform:uppercase;
+}
+.orange-card .tag{color:var(--o);border-color:rgba(255,122,0,.3);background:rgba(255,122,0,.06)}
+.purp-card .tag{color:var(--bb);border-color:rgba(0,170,255,.3);background:rgba(0,170,255,.06)}
+
+/* Icon */
+.card-ico{
+  width:54px;height:54px;border-radius:15px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.7rem;position:relative;
+  flex-shrink:0;
+}
+.orange-card .card-ico{background:rgba(255,122,0,.09);box-shadow:0 0 0 1px rgba(255,122,0,.18),0 0 20px rgba(255,122,0,.1)}
+.purp-card .card-ico{background:rgba(0,170,255,.09);box-shadow:0 0 0 1px rgba(0,170,255,.18),0 0 20px rgba(0,170,255,.1)}
+
+.card-title{
+  font-family:'Oxanium',sans-serif;
+  font-weight:700;font-size:clamp(1rem,2.5vw,1.22rem);
+  letter-spacing:-.01em;color:#fff;
+  line-height:1.15;
+}
+.card-desc{font-size:.88rem;color:var(--txt2);line-height:1.6;font-weight:400}
+
+/* Steps */
+.step-list{display:flex;flex-direction:column;gap:8px}
+.step-item{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 13px;border-radius:10px;
+  background:rgba(255,255,255,.03);
+  border:1px solid rgba(255,255,255,.055);
+  font-size:.86rem;font-weight:500;
+  transition:all .22s;
+}
+.step-item:hover{background:rgba(255,255,255,.06)}
+.orange-card .step-item:hover{border-color:rgba(255,122,0,.25)}
+.purp-card .step-item:hover{border-color:rgba(0,170,255,.25)}
+.step-num{
+  width:22px;height:22px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Share Tech Mono',monospace;font-size:.62rem;
+  font-weight:700;flex-shrink:0;
+}
+.orange-card .step-num{background:rgba(255,122,0,.18);color:var(--o);box-shadow:0 0 8px rgba(255,122,0,.2)}
+.purp-card .step-num{background:rgba(0,170,255,.18);color:var(--bb);box-shadow:0 0 8px rgba(0,170,255,.2)}
+
+/* ── CTA BUTTON ── */
+.btn{
+  position:relative;overflow:hidden;
+  width:100%;padding:clamp(13px,2vw,16px);
+  border:none;border-radius:12px;
+  font-family:'Oxanium',sans-serif;font-weight:700;
+  font-size:clamp(.82rem,2vw,.93rem);
+  letter-spacing:.07em;text-transform:uppercase;
+  cursor:pointer;transition:all .28s cubic-bezier(.22,1,.36,1);
+  margin-top:4px;
+}
+/* Ripple effect */
+.btn::after{
+  content:'';position:absolute;
+  width:0;height:0;border-radius:50%;
+  background:rgba(255,255,255,.25);
+  top:50%;left:50%;transform:translate(-50%,-50%);
+  transition:width .5s,height .5s,opacity .5s;opacity:0;
+}
+.btn:active::after{width:300px;height:300px;opacity:0;transition:0s}
+/* Shine sweep */
+.btn::before{
+  content:'';position:absolute;top:0;left:-100%;
+  width:60%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.15),transparent);
+  transition:left .5s;
+}
+.btn:hover::before{left:150%}
+.btn-inner{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:8px}
+
+.btn-o{
+  background:linear-gradient(135deg,rgba(255,122,0,.18),rgba(255,69,0,.12));
+  color:var(--o);
+  box-shadow:0 0 0 1.5px rgba(255,122,0,.35),inset 0 1px 0 rgba(255,255,255,.07);
+}
+.btn-o:hover{background:linear-gradient(135deg,var(--o),var(--ob));color:#050810;box-shadow:0 10px 36px rgba(255,122,0,.4);transform:translateY(-2px)}
+
+.btn-b{
+  background:linear-gradient(135deg,rgba(0,170,255,.18),rgba(0,212,255,.12));
+  color:var(--bb);
+  box-shadow:0 0 0 1.5px rgba(0,170,255,.35),inset 0 1px 0 rgba(255,255,255,.07);
+}
+.btn-b:hover{background:linear-gradient(135deg,var(--bb),var(--b));color:#050810;box-shadow:0 10px 36px rgba(0,170,255,.4);transform:translateY(-2px)}
+
+.btn-g{
+  background:linear-gradient(135deg,rgba(0,255,120,.15),rgba(0,200,80,.1));
+  color:#00ff88;
+  box-shadow:0 0 0 1.5px rgba(0,255,120,.3);
+}
+.btn-g:hover{background:linear-gradient(135deg,#00ff88,#00cc66);color:#050810;box-shadow:0 10px 32px rgba(0,255,120,.35);transform:translateY(-2px)}
+
+/* Generic small btn */
+.btn-sm{
+  padding:6px 14px;border-radius:8px;
+  font-family:'Rajdhani',sans-serif;font-size:.82rem;font-weight:700;
+  cursor:pointer;border:1.5px solid;transition:all .18s;
+}
+.btn-e{color:var(--bb);border-color:rgba(0,170,255,.35);background:rgba(0,170,255,.07)}
+.btn-e:hover{background:var(--bb);color:#050810}
+.btn-d{color:#ff4060;border-color:rgba(255,60,80,.35);background:rgba(255,60,80,.07)}
+.btn-d:hover{background:#ff4060;color:#fff}
+
+/* ╔══════════════════════════════════════════╗
+   ║         MODAL SYSTEM                     ║
+   ╚══════════════════════════════════════════╝ */
+.ov{
+  display:none;position:fixed;inset:0;z-index:600;
+  background:rgba(5,8,16,.88);backdrop-filter:blur(12px);
+  align-items:center;justify-content:center;
+  padding:16px;
+  -webkit-overflow-scrolling:touch;
+  overflow-y:auto;
+}
+.ov.on{display:flex;animation:ovFade .22s ease}
+@keyframes ovFade{from{opacity:0}to{opacity:1}}
+
+.modal{
+  background:var(--bg1);
+  border:1px solid var(--brd);
+  border-radius:22px;
+  width:100%;max-width:490px;
+  padding:clamp(24px,5vw,36px) clamp(20px,4vw,30px) clamp(22px,4vw,30px);
+  position:relative;
+  animation:modalPop .3s cubic-bezier(.34,1.56,.64,1) both;
+  box-shadow:0 40px 100px rgba(0,0,0,.7);
+  margin:auto;
+}
+@keyframes modalPop{from{transform:scale(.85) translateY(30px);opacity:0}to{transform:none;opacity:1}}
+
+.modal-top{
+  height:3px;border-radius:22px 22px 0 0;
+  position:absolute;top:0;left:0;right:0;
+  background:linear-gradient(90deg,var(--ob),var(--o),var(--oa));
+  background-size:200%;animation:flowGrad 3s linear infinite;
+}
+.modal-top.blue{background:linear-gradient(90deg,var(--bd),var(--b),var(--bb));background-size:200%;animation:flowGrad 3s linear infinite}
+.modal-top.green{background:linear-gradient(90deg,#00cc66,#00ff88,#00cc66);background-size:200%;animation:flowGrad 3s linear infinite}
+
+.mx{
+  position:absolute;top:14px;right:14px;
+  width:32px;height:32px;border-radius:9px;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;color:var(--txt2);font-size:1.1rem;
+  transition:all .18s;flex-shrink:0;
+}
+.mx:hover{background:rgba(255,60,80,.2);border-color:#ff4060;color:#ff4060}
+
+/* Step panels */
+.mp{display:none;flex-direction:column;gap:16px;animation:panelIn .3s ease}
+.mp.on{display:flex}
+@keyframes panelIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+
+/* Progress bar */
+.prog-bar{height:3px;background:var(--brd);border-radius:99px;overflow:hidden;margin-bottom:4px}
+.prog-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--o),var(--oa));transition:width .5s cubic-bezier(.22,1,.36,1)}
+.prog-label{display:flex;justify-content:space-between;font-family:'Share Tech Mono',monospace;font-size:.62rem;color:var(--txt2);letter-spacing:.1em}
+
+/* Modal titles */
+.mt{font-family:'Oxanium',sans-serif;font-weight:700;font-size:clamp(1rem,3vw,1.14rem);letter-spacing:-.01em}
+.mt.o{color:var(--o)}.mt.b{color:var(--bb)}.mt.g{color:#00ff88}
+.ms{color:var(--txt2);font-size:.86rem;line-height:1.55;margin-top:3px}
+
+/* Timer */
+.timer-wrap{display:flex;flex-direction:column;align-items:center;gap:14px}
+.t-ring{position:relative;width:clamp(100px,20vw,130px);height:clamp(100px,20vw,130px)}
+.t-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.t-ring circle{fill:none;stroke-width:6}
+.tc-bg{stroke:var(--brd)}
+.tc-fg{stroke:var(--o);stroke-linecap:round;stroke-dasharray:352;stroke-dashoffset:0;transition:stroke-dashoffset .9s linear,stroke .5s}
+.t-num{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  font-family:'Oxanium',monospace;font-size:clamp(1.6rem,5vw,2.2rem);font-weight:800;
+  color:var(--o);line-height:1;
+  transition:color .5s;
+}
+.t-num small{font-size:.52rem;letter-spacing:.2em;color:var(--txt2);margin-top:5px;font-family:'Share Tech Mono',monospace}
+.t-msg{
+  font-family:'Share Tech Mono',monospace;font-size:.72rem;
+  color:var(--txt2);letter-spacing:.14em;text-transform:uppercase;
+  text-align:center;
+}
+
+/* Hint box */
+.hint{
+  background:rgba(0,170,255,.06);border:1px solid rgba(0,170,255,.2);
+  border-radius:12px;padding:12px 14px;font-size:.83rem;line-height:1.55;color:var(--txt2);
+}
+.hint b{color:var(--bb);font-weight:600}
+.hint.orange{background:rgba(255,122,0,.06);border-color:rgba(255,122,0,.2)}
+.hint.orange b{color:var(--oa)}
+
+/* Quiz */
+.qbox{
+  background:var(--bg2);border:1px solid rgba(0,170,255,.12);
+  border-radius:12px;padding:14px 16px;
+  font-size:.95rem;font-weight:600;line-height:1.5;color:#fff;
+}
+.qopts{display:flex;flex-direction:column;gap:8px}
+.qopt{
+  background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.07);
+  border-radius:10px;padding:11px 14px;color:var(--txt);
+  font-family:'Rajdhani',sans-serif;font-size:.88rem;font-weight:500;
+  cursor:pointer;text-align:left;transition:all .18s;
+}
+.qopt:hover{border-color:rgba(255,122,0,.4);color:var(--oa);background:rgba(255,122,0,.05)}
+.qopt.ok{border-color:#00ff88;color:#00ff88;background:rgba(0,255,136,.07);animation:correctPop .3s cubic-bezier(.34,1.56,.64,1)}
+.qopt.ng{border-color:#ff4060;color:#ff4060;background:rgba(255,60,80,.07);animation:shake .3s}
+@keyframes correctPop{from{transform:scale(.97)}to{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* Code input */
+.code-row{display:flex;gap:8px;flex-wrap:wrap}
+.ci{
+  flex:1;min-width:0;background:var(--bg2);
+  border:1.5px solid var(--brd);border-radius:10px;
+  padding:14px 10px;color:var(--o);
+  font-family:'Share Tech Mono',monospace;font-size:clamp(1.4rem,5vw,1.9rem);
+  font-weight:700;letter-spacing:.5em;text-align:center;
+  outline:none;transition:all .22s;
+}
+.ci:focus{border-color:var(--o);box-shadow:0 0 0 3px rgba(255,122,0,.12)}
+
+/* Download box */
+.dlbox{
+  background:linear-gradient(135deg,rgba(0,255,136,.06),rgba(0,170,255,.04));
+  border:1px solid rgba(0,255,136,.22);border-radius:16px;
+  padding:18px;display:flex;flex-direction:column;gap:12px;
+}
+.dl-name{font-family:'Oxanium',sans-serif;font-weight:700;font-size:.95rem;color:#00ff88;letter-spacing:.02em}
+.dl-lr{
+  background:var(--bg);border:1px solid rgba(0,255,136,.12);
+  border-radius:9px;padding:10px 12px;
+  display:flex;align-items:center;gap:8px;
+  font-family:'Share Tech Mono',monospace;font-size:.7rem;color:var(--txt2);
+  word-break:break-all;flex-wrap:wrap;
+}
+.cpb{
+  flex-shrink:0;background:rgba(0,255,136,.1);border:1px solid rgba(0,255,136,.3);
+  border-radius:7px;padding:5px 12px;color:#00ff88;
+  font-family:'Share Tech Mono',monospace;font-size:.62rem;
+  cursor:pointer;transition:all .18s;white-space:nowrap;
+}
+.cpb:hover{background:#00ff88;color:#050810}
+.dl-a{
+  display:block;text-align:center;text-decoration:none;
+  padding:14px;border-radius:11px;border:none;
+  background:linear-gradient(135deg,#00ff88,#00aaff);
+  color:#050810;font-family:'Oxanium',sans-serif;font-weight:800;
+  font-size:.9rem;letter-spacing:.06em;cursor:pointer;
+  transition:all .25s;
+}
+.dl-a:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(0,255,136,.3)}
+
+/* Alerts */
+.al{padding:10px 14px;border-radius:10px;font-size:.82rem;font-weight:500;line-height:1.4}
+.al-err{background:rgba(255,60,80,.1);border:1px solid rgba(255,60,80,.3);color:#ff6080}
+.al-ok{background:rgba(0,255,136,.09);border:1px solid rgba(0,255,136,.3);color:#00ff88}
+.al-inf{background:rgba(0,170,255,.08);border:1px solid rgba(0,170,255,.22);color:var(--bb)}
+
+/* Alt opts */
+.alt-opts{display:flex;flex-direction:column;gap:9px}
+.aopt{
+  display:flex;align-items:center;gap:13px;
+  padding:13px 14px;border-radius:12px;
+  background:rgba(255,255,255,.03);border:1.5px solid rgba(255,255,255,.07);
+  cursor:pointer;transition:all .22s;
+}
+.aopt:hover{background:rgba(0,170,255,.07);border-color:rgba(0,170,255,.3);transform:translateX(4px)}
+.aopt-ico{font-size:1.5rem;flex-shrink:0}
+.aopt-main{font-weight:600;font-size:.9rem;color:#fff}
+.aopt-sub{font-size:.74rem;color:var(--txt2);margin-top:2px}
+
+/* Telegram */
+.tg-box{
+  background:rgba(32,160,220,.07);border:1px solid rgba(32,160,220,.2);
+  border-radius:14px;padding:18px;
+  display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;
+}
+.tg-steps{list-style:none;width:100%;display:flex;flex-direction:column;gap:8px;text-align:left}
+.tg-steps li{display:flex;gap:10px;font-size:.85rem;line-height:1.5;color:var(--txt);align-items:flex-start}
+.tg-n{
+  flex-shrink:0;width:22px;height:22px;border-radius:50%;margin-top:1px;
+  background:rgba(32,160,220,.2);border:1px solid rgba(32,160,220,.4);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Share Tech Mono',monospace;font-size:.6rem;color:#20a0dc;
+}
+.tg-btn{
+  width:100%;padding:13px;border:none;border-radius:11px;
+  background:linear-gradient(135deg,#229ED9,#1a78b5);
+  color:#fff;font-family:'Oxanium',sans-serif;font-weight:700;
+  font-size:.88rem;letter-spacing:.04em;cursor:pointer;transition:all .22s;
+}
+.tg-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(32,160,220,.35)}
+
+.back-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  background:none;border:1px solid var(--brd);border-radius:9px;
+  padding:7px 14px;color:var(--txt2);
+  font-family:'Rajdhani',sans-serif;font-size:.82rem;font-weight:600;
+  cursor:pointer;transition:all .18s;
+}
+.back-btn:hover{border-color:var(--b);color:var(--bb)}
+
+/* ╔══════════════════════════════════════════╗
+   ║         FEEDBACK BUTTON                  ║
+   ╚══════════════════════════════════════════╝ */
+#fbtn{
+  position:fixed;bottom:clamp(18px,4vw,26px);right:clamp(14px,4vw,22px);
+  z-index:400;
+  background:linear-gradient(135deg,rgba(0,170,255,.18),rgba(0,212,255,.12));
+  border:1px solid rgba(0,170,255,.35);
+  border-radius:999px;
+  padding:clamp(10px,2vw,12px) clamp(14px,3vw,20px);
+  color:var(--bb);font-family:'Oxanium',sans-serif;font-weight:700;
+  font-size:clamp(.75rem,2vw,.84rem);letter-spacing:.05em;
+  cursor:pointer;display:flex;align-items:center;gap:8px;
+  transition:all .28s cubic-bezier(.22,1,.36,1);
+  box-shadow:0 4px 20px rgba(0,170,255,.18);
+  animation:fbSlide .8s 1s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes fbSlide{from{opacity:0;transform:translateY(20px) scale(.9)}to{opacity:1;transform:none}}
+#fbtn:hover{background:linear-gradient(135deg,var(--bb),var(--b));color:#050810;box-shadow:0 10px 32px rgba(0,170,255,.4);transform:translateY(-3px) scale(1.04);border-color:transparent}
+.fbping{width:8px;height:8px;border-radius:50%;background:var(--o);position:relative;flex-shrink:0}
+.fbping::before{content:'';position:absolute;inset:-3px;border-radius:50%;border:1.5px solid var(--o);animation:ripple 1.8s infinite}
+
+/* Feedback form */
+.str-row{display:flex;gap:8px;justify-content:center}
+.star{font-size:clamp(1.6rem,5vw,2rem);cursor:pointer;color:var(--brd);transition:all .15s;line-height:1}
+.star.on{color:#ffcc00;filter:drop-shadow(0 0 8px rgba(255,200,0,.55))}
+.star:hover{transform:scale(1.25) rotate(-5deg)}
+.fb-in{
+  background:var(--bg2);border:1.5px solid var(--brd);
+  border-radius:10px;padding:11px 14px;color:var(--txt);
+  font-family:'Rajdhani',sans-serif;font-size:.9rem;
+  outline:none;width:100%;transition:border-color .2s;
+}
+.fb-in:focus{border-color:var(--b);box-shadow:0 0 0 3px rgba(0,170,255,.1)}
+.fb-ta{resize:vertical;min-height:86px}
+.lbl{font-size:.75rem;color:var(--txt2);letter-spacing:.08em;text-transform:uppercase;margin-bottom:5px}
+
+/* ╔══════════════════════════════════════════╗
+   ║         FOOTER                           ║
+   ╚══════════════════════════════════════════╝ */
+footer{
+  text-align:center;padding:18px 20px 28px;
+  position:relative;z-index:2;
+  border-top:1px solid rgba(255,255,255,.04);
+}
+.ft-copy{font-size:.7rem;color:var(--txt2);letter-spacing:.1em;margin-bottom:10px;font-weight:400}
+.ft-owner{
+  display:inline-flex;align-items:center;gap:6px;
+  font-family:'Share Tech Mono',monospace;font-size:.58rem;
+  letter-spacing:.15em;text-transform:uppercase;
+  color:rgba(42,74,106,.4);padding:5px 14px;border-radius:999px;
+  border:1px solid rgba(42,74,106,.15);
+  transition:all .3s;cursor:pointer;background:none;
+}
+.ft-owner:hover{color:var(--o);border-color:rgba(255,122,0,.3);background:rgba(255,122,0,.05)}
+
+/* ╔══════════════════════════════════════════╗
+   ║         OWNER PANEL                      ║
+   ╚══════════════════════════════════════════╝ */
+#owner-panel{display:none;min-height:100vh;position:relative;z-index:2}
+.opw{max-width:900px;margin:0 auto;padding:0 20px 60px}
+
+/* Login */
+.lw{
+  max-width:370px;margin:clamp(50px,8vh,80px) auto 0;
+  background:var(--bg1);border:1px solid var(--brd);
+  border-radius:22px;padding:clamp(28px,5vw,42px) clamp(22px,4vw,32px);
+  display:flex;flex-direction:column;gap:18px;
+  box-shadow:0 30px 80px rgba(0,0,0,.5);
+  animation:modalPop .4s cubic-bezier(.34,1.56,.64,1) both;
+}
+.lw-top{height:3px;background:linear-gradient(90deg,var(--ob),var(--o),var(--oa));border-radius:22px 22px 0 0;position:absolute;top:0;left:0;right:0;background-size:200%;animation:flowGrad 3s linear infinite}
+.l-ico{text-align:center;font-size:2.6rem;filter:drop-shadow(0 0 22px rgba(255,122,0,.4))}
+.l-ttl{font-family:'Oxanium',sans-serif;font-weight:800;font-size:1.2rem;color:var(--o);text-align:center;letter-spacing:.05em}
+.fi{
+  background:var(--bg2);border:1.5px solid var(--brd);
+  border-radius:10px;padding:12px 14px;color:var(--txt);
+  font-family:'Rajdhani',sans-serif;font-size:.92rem;
+  outline:none;width:100%;transition:all .2s;
+}
+.fi:focus{border-color:var(--o);box-shadow:0 0 0 3px rgba(255,122,0,.1)}
+select.fi option{background:var(--bg2)}
+.fil{font-size:.75rem;color:var(--txt2);letter-spacing:.07em;text-transform:uppercase;margin-bottom:5px}
+
+/* Dashboard header */
+.oph{
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:12px;
+  padding:clamp(22px,4vw,34px) 0 clamp(18px,3vw,24px);
+  border-bottom:1px solid var(--brd);margin-bottom:24px;
+}
+.op-title{font-family:'Oxanium',sans-serif;font-weight:800;font-size:clamp(1.1rem,3vw,1.4rem);color:var(--o)}
+.op-btns{display:flex;gap:8px;flex-wrap:wrap}
+.op-btn{
+  display:flex;align-items:center;gap:5px;
+  border-radius:9px;padding:8px 14px;
+  font-family:'Rajdhani',sans-serif;font-size:.82rem;font-weight:700;
+  cursor:pointer;transition:all .18s;border:1.5px solid;
+}
+.op-btn.o{color:var(--o);border-color:rgba(255,122,0,.3);background:rgba(255,122,0,.07)}
+.op-btn.o:hover{background:var(--o);color:#050810}
+.op-btn.r{color:#ff4060;border-color:rgba(255,60,80,.3);background:rgba(255,60,80,.07)}
+.op-btn.r:hover{background:#ff4060;color:#fff}
+
+/* Stats */
+.sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:22px}
+.stc{
+  background:var(--bg1);border:1px solid var(--brd);
+  border-radius:14px;padding:16px;text-align:center;
+  transition:border-color .2s;
+}
+.stc:hover{border-color:rgba(255,122,0,.3)}
+.sv{font-family:'Oxanium',sans-serif;font-weight:800;font-size:clamp(1.6rem,4vw,2.1rem);color:var(--o)}
+.sl{font-size:.7rem;color:var(--txt2);text-transform:uppercase;letter-spacing:.08em;margin-top:4px}
+
+/* Tabs */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.tbtn{
+  padding:8px 16px;border-radius:9px;
+  background:var(--bg2);border:1px solid var(--brd);
+  color:var(--txt2);font-family:'Rajdhani',sans-serif;
+  font-size:.85rem;font-weight:600;cursor:pointer;transition:all .18s;
+}
+.tbtn:hover{border-color:var(--o);color:var(--o)}
+.tbtn.on{background:rgba(255,122,0,.1);border-color:var(--o);color:var(--o)}
+.tc{display:none}.tc.on{display:block}
+
+/* Script cards */
+.scg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-bottom:20px}
+.sc{
+  background:var(--bg2);border:1px solid var(--brd);
+  border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px;
+  transition:all .22s;
+}
+.sc:hover{border-color:rgba(255,122,0,.3);transform:translateY(-2px)}
+.sc-name{font-family:'Oxanium',sans-serif;font-weight:700;font-size:.9rem;color:var(--o)}
+.sc-badge{display:inline-block;font-family:'Share Tech Mono',monospace;font-size:.58rem;padding:2px 9px;border-radius:999px;background:rgba(255,122,0,.08);border:1px solid rgba(255,122,0,.2);color:var(--oa)}
+.sc-link{font-family:'Share Tech Mono',monospace;font-size:.63rem;color:var(--txt2);word-break:break-all;line-height:1.4}
+.sc-desc{font-size:.8rem;color:var(--txt2);line-height:1.5}
+.sc-acts{display:flex;gap:7px;margin-top:4px}
+
+/* Form */
+.fg{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:500px){.frow{grid-template-columns:1fr}}
+.add-box{background:var(--bg2);border:1px solid var(--brd);border-radius:16px;padding:clamp(18px,3vw,24px);max-width:580px}
+.sttl{font-family:'Oxanium',sans-serif;font-weight:700;font-size:.85rem;color:var(--txt);letter-spacing:.1em;text-transform:uppercase;display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.sttl::after{content:'';flex:1;height:1px;background:var(--brd)}
+
+/* Feedback list */
+.fbl{display:flex;flex-direction:column;gap:10px}
+.fbi{background:var(--bg2);border:1px solid var(--brd);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;transition:border-color .2s}
+.fbi:hover{border-color:rgba(0,170,255,.2)}
+.fbit{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px}
+.fb-nm{font-weight:700;color:#fff;font-size:.9rem}
+.fb-dt{font-family:'Share Tech Mono',monospace;font-size:.62rem;color:var(--txt2)}
+.fb-st{font-size:1rem;color:#ffcc00}
+.fb-cm{font-size:.84rem;color:var(--txt2);line-height:1.55}
+
+/* Danger zone */
+.dbox{background:rgba(255,17,17,.06);border:1px solid rgba(255,51,51,.2);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.dttl{color:#ff5555;font-family:'Oxanium',sans-serif;font-size:.88rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+.bdng{background:rgba(255,17,17,.1);border:1.5px solid rgba(255,68,68,.3);border-radius:9px;padding:10px 16px;color:#ff5555;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.84rem;cursor:pointer;letter-spacing:.04em;transition:all .2s;text-align:left}
+.bdng:hover{background:#ff4444;color:#fff}
+.nd{color:var(--txt2);text-align:center;padding:30px;font-size:.88rem}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--brd);border-radius:3px}
+
+/* ── MOBILE TWEAKS ── */
+@media(max-width:480px){
+  .modal{border-radius:18px;padding:22px 18px 20px}
+  .ci{letter-spacing:.3em;font-size:1.5rem}
+  .code-row{flex-wrap:wrap}
+  .code-row .btn{width:100%}
+  .hd-divider .line{width:30px}
+  .tabs{gap:6px}
+  .tbtn{padding:7px 12px;font-size:.8rem}
+  .sg{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<!-- BG LAYERS -->
+<canvas id="bg-canvas"></canvas>
+<div class="aurora aurora-1"></div>
+<div class="aurora aurora-2"></div>
+<div class="aurora aurora-3"></div>
+<div class="grid-bg"></div>
+<div class="scanline"></div>
+
+<!-- ══════════════════════════════════════
+     MAIN PAGE
+══════════════════════════════════════ -->
+<div class="wrap" id="main-page">
+  <header>
+    <div class="v-badge"><span class="live-dot"></span>v1 · Official Release · 2026</div>
+    <h1 class="main-title">
+      <span class="title-v">VALZZ&nbsp;</span><span class="title-m">MARKET</span><span class="title-v1">v1</span>
+    </h1>
+    <p class="subtitle" id="subtitle"></p>
+    <div class="hd-divider">
+      <div class="line"></div>
+      <div class="diamond"></div>
+      <div class="line r"></div>
+    </div>
+  </header>
+
+  <div class="cards">
+    <!-- CARD: METODE UTAMA -->
+    <div class="card orange-card">
+      <div class="tag">METODE UTAMA</div>
+      <div class="card-ico">🚀</div>
+      <div>
+        <div class="card-title">Normal Verification</div>
+        <p class="card-desc" style="margin-top:8px">Verifikasi 3 tahap untuk memastikan kamu pengguna nyata sebelum download.</p>
+      </div>
+      <div class="step-list">
+        <div class="step-item"><div class="step-num">1</div>⏳ Timer 45 detik — tidak bisa skip</div>
+        <div class="step-item"><div class="step-num">2</div>🧠 Jawab kuis acak pilihan ganda</div>
+        <div class="step-item"><div class="step-num">3</div>🔑 Kode 4 digit dari video review</div>
+      </div>
+      <button class="btn btn-o" onclick="openPrimary()"><div class="btn-inner">⚡ PILIH METODE UTAMA</div></button>
+    </div>
+
+    <!-- CARD: METODE CADANGAN -->
+    <div class="card purp-card" style="animation-delay:.14s">
+      <div class="tag">ALTERNATIF</div>
+      <div class="card-ico">⚡</div>
+      <div>
+        <!-- // GANTI JUDUL & DESKRIPSI DI SINI -->
+        <div class="card-title">Akses Alternatif</div>
+        <p class="card-desc" style="margin-top:8px">Pilih satu dari tiga cara akses yang lebih cepat dan fleksibel.</p>
+      </div>
+      <div class="step-list">
+        <div class="step-item"><div class="step-num" style="background:rgba(0,170,255,.18);color:var(--bb)">A</div>📢 Subscribe Telegram Channel</div>
+        <div class="step-item"><div class="step-num" style="background:rgba(0,170,255,.18);color:var(--bb)">B</div>🔗 Via Shortlink iklan singkat</div>
+        <div class="step-item"><div class="step-num" style="background:rgba(0,170,255,.18);color:var(--bb)">C</div>💾 Google Drive langsung</div>
+      </div>
+      <button class="btn btn-b" onclick="openSecondary()"><div class="btn-inner">🔓 PILIH METODE CADANGAN</div></button>
+    </div>
+  </div>
+
+  <footer>
+    <div class="ft-copy">© 2024 VALZZ MARKET v1 · All Rights Reserved</div>
+    <button class="ft-owner" onclick="goOwner()">🔒 OWNER ACCESS</button>
+  </footer>
+</div>
+
+<!-- FLOATING FEEDBACK -->
+<button id="fbtn" onclick="openOv('ov-fb')">
+  <span class="fbping"></span>💬 Saran / Kritik
+</button>
+
+<!-- ══════════════════════════════════════
+     MODAL — METODE UTAMA
+══════════════════════════════════════ -->
+<div class="ov" id="ov-primary">
+  <div class="modal">
+    <div class="modal-top"></div>
+    <div class="mx" onclick="closeOv('ov-primary')">✕</div>
+
+    <!-- Progress -->
+    <div>
+      <div class="prog-label"><span id="prog-step">Langkah 1 dari 3</span><span id="prog-pct">33%</span></div>
+      <div class="prog-bar" style="margin-top:6px"><div class="prog-fill" id="prog-fill" style="width:33%"></div></div>
+    </div>
+
+    <!-- STEP 1: TIMER -->
+    <div class="mp on" id="pp1">
+      <div><div class="mt o">⏳ Tunggu Sebentar</div><div class="ms">Timer 45 detik tidak bisa di-skip. Tonton video review sambil menunggu.</div></div>
+      <div class="timer-wrap">
+        <div class="t-ring">
+          <svg viewBox="0 0 120 120"><circle class="tc-bg" cx="60" cy="60" r="56"/><circle class="tc-fg" id="tc-fg" cx="60" cy="60" r="56"/></svg>
+          <div class="t-num" id="t-num"><span id="td">45</span><small>DETIK</small></div>
+        </div>
+        <div class="t-msg" id="t-msg">Mohon tunggu...</div>
+      </div>
+      <div class="hint orange">📹 <b>Perhatikan video review</b> kami — catat kode 4 digit yang muncul di detik ke-30. Kode dibutuhkan di Langkah 3.</div>
+    </div>
+
+    <!-- STEP 2: QUIZ -->
+    <div class="mp" id="pp2">
+      <div><div class="mt o">🧠 Pertanyaan Verifikasi</div><div class="ms">Pilih satu jawaban yang benar untuk melanjutkan.</div></div>
+      <div class="qbox" id="qq"></div>
+      <div class="qopts" id="qopts"></div>
+      <div id="qfb"></div>
+    </div>
+
+    <!-- STEP 3: CODE -->
+    <div class="mp" id="pp3">
+      <div><div class="mt o">🔑 Masukkan Kode Unik</div><div class="ms">Kode 4 digit yang kamu catat dari video review.</div></div>
+      <div class="hint orange"><b>Cara mendapat kode:</b> tonton video review di channel kami. Kode muncul di menit <b>0:30</b> dan berlaku hari ini saja.</div>
+      <div class="code-row">
+        <input class="ci" id="ci" maxlength="4" placeholder="0000" type="text" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'')">
+        <button class="btn btn-o" style="width:auto;padding:14px 18px;white-space:nowrap;flex-shrink:0" onclick="verifyCode()"><div class="btn-inner">CEK →</div></button>
+      </div>
+      <div id="cfb"></div>
+    </div>
+
+    <!-- STEP 4: DOWNLOAD -->
+    <div class="mp" id="pp4">
+      <div><div class="mt g">✅ Verifikasi Sukses!</div><div class="ms">Selamat! Klik tombol di bawah untuk mengunduh script.</div></div>
+      <div class="dlbox">
+        <div class="dl-name">📦 VALZZ BOT BUNDLE v1.0</div>
+        <div class="dl-lr"><span id="dl-txt">https://drive.google.com/valzz-bot-bundle-v1</span><button class="cpb" onclick="cp('dl-txt',this)">COPY</button></div>
+        <a class="dl-a" id="dl-btn" href="#" target="_blank">⬇ DOWNLOAD SEKARANG</a>
+      </div>
+      <div class="al al-inf" style="font-size:.76rem">💡 Jika link tidak dapat diakses, coba gunakan VPN atau pilih Metode Cadangan.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     MODAL — METODE CADANGAN
+══════════════════════════════════════
+// GANTI LOGIKA METODE CADANGAN DI SINI
+// doShortlink() → ganti URL ke adf.ly / shorte.st
+// verifyTg()    → integrasikan Telegram Bot API nyata
+═══════════════════════════════════════ -->
+<div class="ov" id="ov-secondary">
+  <div class="modal">
+    <div class="modal-top blue"></div>
+    <div class="mx" onclick="closeOv('ov-secondary')">✕</div>
+
+    <!-- PILIH METODE -->
+    <div class="mp on" id="ss1">
+      <div><div class="mt b">⚡ Metode Cadangan</div><div class="ms">Pilih salah satu cara untuk mendapatkan link download.</div></div>
+      <!-- // GANTI ISI ALT-OPTIONS SESUAI KEBUTUHAN -->
+      <div class="alt-opts">
+        <div class="aopt" onclick="showSS(2)"><span class="aopt-ico">📢</span><div><div class="aopt-main">Subscribe Telegram Channel</div><div class="aopt-sub">Gratis · Join channel → verifikasi → dapat link</div></div></div>
+        <div class="aopt" onclick="doShortlink()"><span class="aopt-ico">🔗</span><div><div class="aopt-main">Via Shortlink</div><div class="aopt-sub">Tunggu iklan singkat → redirect ke link download</div></div></div>
+        <div class="aopt" onclick="showSS(3)"><span class="aopt-ico">💾</span><div><div class="aopt-main">Google Drive Langsung</div><div class="aopt-sub">Rate-limit 3x/hari · Tanpa verifikasi tambahan</div></div></div>
+      </div>
+    </div>
+
+    <!-- TELEGRAM VERIFY -->
+    <div class="mp" id="ss2">
+      <div><div class="mt b">📢 Subscribe &amp; Verifikasi</div></div>
+      <div class="tg-box">
+        <div style="font-size:2.8rem">✈️</div>
+        <ul class="tg-steps">
+          <li><div class="tg-n">1</div>Buka link channel Telegram di bawah ini</li>
+          <li><div class="tg-n">2</div>Tekan tombol <b style="color:#20a0dc">Join</b> atau Subscribe</li>
+          <li><div class="tg-n">3</div>Kembali ke sini lalu klik tombol Verifikasi</li>
+        </ul>
+        <a href="https://t.me/valzzmarket" target="_blank" style="color:#20a0dc;font-family:'Share Tech Mono',monospace;font-size:.72rem;text-decoration:none">👉 t.me/valzzmarket</a>
+        <button class="tg-btn" onclick="verifyTg()">✅ SUDAH SUBSCRIBE — VERIFIKASI</button>
+      </div>
+      <button class="back-btn" onclick="showSS(1)">← Kembali</button>
+    </div>
+
+    <!-- GDRIVE DIRECT -->
+    <div class="mp" id="ss3">
+      <div><div class="mt b">💾 Google Drive Langsung</div><div class="ms">Tanpa verifikasi · Rate-limit 3x per hari</div></div>
+      <div class="dlbox">
+        <div class="dl-name">📦 VALZZ BOT BUNDLE v1.0</div>
+        <div class="dl-lr"><span id="gdl">https://drive.google.com/valzz-direct</span><button class="cpb" onclick="cp('gdl',this)">COPY</button></div>
+        <a class="dl-a" href="https://drive.google.com/valzz-direct" target="_blank">⬇ DOWNLOAD VIA GDRIVE</a>
+      </div>
+      <div class="al al-inf" style="font-size:.76rem">⚠️ Link di-reset setiap 24 jam. Maksimal 3 download per hari.</div>
+      <button class="back-btn" onclick="showSS(1)">← Kembali</button>
+    </div>
+
+    <!-- TG SUCCESS -->
+    <div class="mp" id="ss4">
+      <div><div class="mt g">✅ Berhasil Terverifikasi!</div><div class="ms">Subscribe Telegram kamu berhasil dikonfirmasi.</div></div>
+      <div class="dlbox">
+        <div class="dl-name">📦 VALZZ BOT BUNDLE v1.0</div>
+        <div class="dl-lr"><span id="tgdl">https://drive.google.com/valzz-tg-verified</span><button class="cpb" onclick="cp('tgdl',this)">COPY</button></div>
+        <a class="dl-a" href="https://drive.google.com/valzz-tg-verified" target="_blank">⬇ DOWNLOAD SEKARANG</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     MODAL — FEEDBACK
+══════════════════════════════════════ -->
+<div class="ov" id="ov-fb">
+  <div class="modal">
+    <div class="modal-top blue"></div>
+    <div class="mx" onclick="closeOv('ov-fb')">✕</div>
+    <div class="mt b">💬 Saran &amp; Kritik</div>
+    <div class="ms" style="margin-bottom:14px">Pendapatmu sangat berarti untuk pengembangan VALZZ MARKET v1!</div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div><div class="lbl">Nama (opsional)</div><input class="fb-in" id="fb-name" placeholder="Anonim"></div>
+      <div>
+        <div class="lbl" style="margin-bottom:10px">Rating</div>
+        <div class="str-row">
+          <span class="star" data-v="1" onclick="setRating(1)">★</span>
+          <span class="star" data-v="2" onclick="setRating(2)">★</span>
+          <span class="star" data-v="3" onclick="setRating(3)">★</span>
+          <span class="star" data-v="4" onclick="setRating(4)">★</span>
+          <span class="star" data-v="5" onclick="setRating(5)">★</span>
+        </div>
+      </div>
+      <div><div class="lbl">Komentar</div><textarea class="fb-in fb-ta" id="fb-comment" placeholder="Tulis saran, kritik, atau pengalamanmu..."></textarea></div>
+      <div id="fb-msg"></div>
+      <button class="btn btn-b" onclick="submitFB()"><div class="btn-inner">📨 KIRIM FEEDBACK</div></button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     OWNER PANEL
+══════════════════════════════════════ -->
+<div id="owner-panel">
+  <div class="opw">
+    <!-- LOGIN -->
+    <div id="op-login">
+      <div class="lw" style="position:relative;overflow:hidden">
+        <div class="lw-top"></div>
+        <div class="l-ico">🔐</div>
+        <div class="l-ttl">OWNER ACCESS</div>
+        <div><div class="fil">Password</div><input class="fi" id="op-pw" type="password" placeholder="Masukkan password..." onkeydown="if(event.key==='Enter')doLogin()"></div>
+        <div id="op-err"></div>
+        <button class="btn btn-o" onclick="doLogin()"><div class="btn-inner">MASUK →</div></button>
+        <button class="back-btn" style="align-self:center" onclick="exitOwner()">← Kembali ke Beranda</button>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="op-dash" style="display:none">
+      <div class="oph">
+        <div class="op-title">🛠 OWNER DASHBOARD</div>
+        <div class="op-btns">
+          <button class="op-btn o" onclick="exitOwner()">← BERANDA</button>
+          <button class="op-btn r" onclick="doLogout()">LOGOUT</button>
+        </div>
+      </div>
+      <div class="sg" id="sg"></div>
+      <div class="tabs">
+        <button class="tbtn on" onclick="switchTab('tc-sc',this)">📦 Kelola Script</button>
+        <button class="tbtn" onclick="switchTab('tc-fb',this)">💬 Feedback</button>
+        <button class="tbtn" onclick="switchTab('tc-rs',this)">⚠ Reset Data</button>
+      </div>
+
+      <!-- Script tab -->
+      <div class="tc on" id="tc-sc">
+        <div class="sttl">Script Tersedia</div>
+        <div class="scg" id="scg"></div>
+        <div class="sttl">Tambah / Edit Script</div>
+        <div class="add-box">
+          <input type="hidden" id="ei" value="-1">
+          <div class="frow">
+            <div class="fg"><div class="fil">Nama Script</div><input class="fi" id="sn" placeholder="Contoh: WhatsApp Bot Pro"></div>
+            <div class="fg"><div class="fil">Jenis</div>
+              <select class="fi" id="st"><option value="WhatsApp">WhatsApp</option><option value="Telegram">Telegram</option><option value="Multi-Platform">Multi-Platform</option></select>
+            </div>
+          </div>
+          <div class="fg"><div class="fil">Link Download</div><input class="fi" id="sli" placeholder="https://drive.google.com/..."></div>
+          <div class="fg"><div class="fil">Deskripsi</div><input class="fi" id="sd" placeholder="Deskripsi singkat script"></div>
+          <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:6px">
+            <button class="btn btn-o" style="flex:1;min-width:130px" onclick="saveScript()"><div class="btn-inner">💾 SIMPAN</div></button>
+            <button class="btn-sm btn-e" onclick="clearForm()">BATAL</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feedback tab -->
+      <div class="tc" id="tc-fb">
+        <div class="sttl">Feedback dari User</div>
+        <div class="fbl" id="op-fbl"></div>
+      </div>
+
+      <!-- Reset tab -->
+      <div class="tc" id="tc-rs">
+        <div class="sttl">Zona Bahaya</div>
+        <div class="dbox">
+          <div class="dttl">⚠ Tindakan ini tidak dapat dibatalkan!</div>
+          <button class="bdng" onclick="resetFB()">🗑 Hapus Semua Feedback</button>
+          <button class="bdng" onclick="resetScripts()">🗑 Hapus Semua Script</button>
+          <button class="bdng" style="border-color:rgba(255,60,60,.6);color:#ff2020" onclick="resetAll()">💀 Reset Total Semua Data</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════ -->
+<script>
+/* ── PARTICLES ──────────────────────────────── */
+(function(){
+  const c=document.getElementById('bg-canvas'),x=c.getContext('2d');
+  let W,H,pts=[];
+  const resize=()=>{W=c.width=innerWidth;H=c.height=innerHeight};
+  resize();addEventListener('resize',resize);
+  for(let i=0;i<65;i++) pts.push({
+    x:Math.random()*9999,y:Math.random()*9999,
+    vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,
+    r:Math.random()*1.5+.4,
+    cl:Math.random()<.6?'255,122,0':'0,170,255'
+  });
+  (function draw(){
+    x.clearRect(0,0,W,H);
+    pts.forEach(p=>{
+      p.x+=p.vx;p.y+=p.vy;
+      const px=((p.x%W)+W)%W,py=((p.y%H)+H)%H;
+      x.beginPath();x.arc(px,py,p.r,0,Math.PI*2);
+      x.fillStyle=`rgba(${p.cl},.65)`;x.fill();
+    });
+    for(let i=0;i<pts.length;i++) for(let j=i+1;j<pts.length;j++){
+      const ax=((pts[i].x%W)+W)%W,ay=((pts[i].y%H)+H)%H;
+      const bx=((pts[j].x%W)+W)%W,by=((pts[j].y%H)+H)%H;
+      const d=Math.hypot(ax-bx,ay-by);
+      if(d<140){x.beginPath();x.moveTo(ax,ay);x.lineTo(bx,by);x.strokeStyle=`rgba(255,122,0,${(.6-d/235)*.18})`;x.lineWidth=.6;x.stroke()}
+    }
+    requestAnimationFrame(draw);
+  })();
+})();
+
+/* ── TYPEWRITER ─────────────────────────────── */
+(function(){
+  const el=document.getElementById('subtitle');
+  const txt='Download Script Bot WhatsApp & Telegram';
+  let i=0;
+  function type(){
+    if(i<=txt.length){el.textContent=txt.slice(0,i);i++;setTimeout(type,55)}
+  }
+  setTimeout(type,500);
+})();
+
+/* ── 3D CARD TILT ───────────────────────────── */
+document.querySelectorAll('.card').forEach(card=>{
+  card.addEventListener('mousemove',e=>{
+    const r=card.getBoundingClientRect();
+    const x=(e.clientX-r.left)/r.width-.5;
+    const y=(e.clientY-r.top)/r.height-.5;
+    const isLeft=card.classList.contains('orange-card');
+    card.style.transform=`perspective(900px) rotateX(${-y*8}deg) rotateY(${isLeft?x*8:-x*8}deg) translateY(-8px)`;
+  });
+  card.addEventListener('mouseleave',()=>{
+    card.style.transform='';
+  });
+});
+
+/* ── STORAGE ────────────────────────────────── */
+const LS={
+  get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},
+  set:(k,v)=>localStorage.setItem(k,JSON.stringify(v)),
+  del:k=>localStorage.removeItem(k)
+};
+const getScripts=()=>LS.get('vz1_scripts')||[
+  {name:'WhatsApp Bot Pro',type:'WhatsApp',link:'https://drive.google.com/wa-bot-pro',desc:'Bot WA lengkap: auto-reply, menu interaktif, multi-session.'},
+  {name:'Telegram Store Bot',type:'Telegram',link:'https://drive.google.com/tg-store-bot',desc:'Bot toko Telegram dengan payment gateway terintegrasi.'},
+  {name:'Multi Bot Starter',type:'Multi-Platform',link:'https://drive.google.com/multi-starter',desc:'Starter pack WA + Telegram dalam satu bundle.'},
+];
+const getFB=()=>LS.get('vz1_feedback')||[];
+
+/* ── QUIZ DATA ──────────────────────────────── */
+const QS=[
+  {q:'Apa singkatan dari "API"?',opts:['Application Programming Interface','Advanced Program Installer','Automatic Process Integration','App Protocol Integrator'],ans:0},
+  {q:'Library WhatsApp bot paling populer untuk Node.js?',opts:['socket.io','discord.js','baileys','telegraf'],ans:2},
+  {q:'Format data paling umum digunakan di REST API?',opts:['CSV','XML','JSON','YAML'],ans:2},
+  {q:'Bahasa pemrograman paling umum untuk bot Telegram?',opts:['Go','Python','Ruby','Perl'],ans:1},
+  {q:'VALZZ MARKET menjual produk berupa?',opts:['Makanan online','Script Bot WA & Telegram','Pakaian digital','Game item'],ans:1},
+];
+
+/* ── SECRET CODE (GANTI SESUAI VIDEO REVIEW) ── */
+const CODE='7421';
+
+let timerInt=null,curQ=null,fbRate=0;
+
+/* ── MODAL ──────────────────────────────────── */
+function openOv(id){document.getElementById(id).classList.add('on')}
+function closeOv(id){
+  document.getElementById(id).classList.remove('on');
+  if(id==='ov-primary')resetPrimary();
+  if(id==='ov-secondary')showSS(1);
+}
+
+/* ── METODE UTAMA ───────────────────────────── */
+function openPrimary(){resetPrimary();openOv('ov-primary');startTimer()}
+function resetPrimary(){
+  clearInterval(timerInt);showPP(1);setProgress(1);
+  document.getElementById('td').textContent='45';
+  setRing(45,45);
+  document.getElementById('t-msg').textContent='Mohon tunggu...';
+  document.getElementById('t-num').style.color='var(--o)';
+  document.getElementById('ci').value='';
+  document.getElementById('cfb').innerHTML='';
+  document.getElementById('qfb').innerHTML='';
+}
+
+function showPP(n){
+  for(let i=1;i<=4;i++){const e=document.getElementById('pp'+i);if(e)e.className='mp'+(i===n?' on':'')}
+}
+
+function setProgress(step){
+  const pcts={1:'33%',2:'66%',3:'99%',4:'100%'};
+  const lbls={1:'Langkah 1 dari 3',2:'Langkah 2 dari 3',3:'Langkah 3 dari 3',4:'Selesai ✓'};
+  document.getElementById('prog-fill').style.width=pcts[step]||'33%';
+  document.getElementById('prog-step').textContent=lbls[step]||'';
+  document.getElementById('prog-pct').textContent=pcts[step]||'33%';
+  if(step===4){
+    document.getElementById('prog-fill').style.background='linear-gradient(90deg,#00ff88,#00aaff)';
+  }
+}
+
+function setRing(rem,tot){
+  const circ=2*Math.PI*56,offset=circ*(1-rem/tot);
+  const fg=document.getElementById('tc-fg');if(!fg)return;
+  fg.style.strokeDasharray=circ;fg.style.strokeDashoffset=offset;
+  const col=rem<=10?'#ff4060':rem<=20?'#ffcc00':'var(--o)';
+  fg.style.stroke=col;
+  document.getElementById('t-num').style.color=col;
+}
+
+function startTimer(){
+  let t=45;
+  document.getElementById('td').textContent=t;setRing(t,45);
+  timerInt=setInterval(()=>{
+    t--;
+    document.getElementById('td').textContent=t;setRing(t,45);
+    if(t<=15) document.getElementById('t-msg').textContent='Sebentar lagi...';
+    if(t<=5) document.getElementById('t-msg').textContent='Hampir selesai!';
+    if(t<=0){
+      clearInterval(timerInt);
+      document.getElementById('t-msg').textContent='✅ Selesai!';
+      setTimeout(()=>{showPP(2);setProgress(2);loadQuiz()},600);
+    }
+  },1000);
+}
+
+function loadQuiz(){
+  curQ=QS[Math.floor(Math.random()*QS.length)];
+  document.getElementById('qq').textContent=curQ.q;
+  const w=document.getElementById('qopts');w.innerHTML='';
+  [...curQ.opts.map((o,i)=>({t:o,i}))].sort(()=>Math.random()-.5).forEach(item=>{
+    const b=document.createElement('button');
+    b.className='qopt';b.textContent=item.t;
+    b.onclick=()=>checkQ(item.i,b);
+    w.appendChild(b);
+  });
+  document.getElementById('qfb').innerHTML='';
+}
+
+function checkQ(idx,btn){
+  document.querySelectorAll('.qopt').forEach(b=>b.onclick=null);
+  if(idx===curQ.ans){
+    btn.classList.add('ok');
+    document.getElementById('qfb').innerHTML='<div class="al al-ok">✅ Benar! Melanjutkan ke langkah berikutnya...</div>';
+    setTimeout(()=>{showPP(3);setProgress(3)},1300);
+  }else{
+    btn.classList.add('ng');
+    document.querySelectorAll('.qopt').forEach(b=>{if(b.textContent===curQ.opts[curQ.ans])b.classList.add('ok')});
+    document.getElementById('qfb').innerHTML='<div class="al al-err">❌ Salah! Coba ulangi lagi...</div>';
+    setTimeout(()=>{document.querySelectorAll('.qopt').forEach(b=>b.classList.remove('ok','ng'));loadQuiz()},2200);
+  }
+}
+
+function verifyCode(){
+  const v=document.getElementById('ci').value.trim(),fb=document.getElementById('cfb');
+  if(v.length<4){fb.innerHTML='<div class="al al-err">⚠ Masukkan 4 digit kode.</div>';return}
+  if(v===CODE){
+    fb.innerHTML='<div class="al al-ok">✅ Kode valid! Membuka link...</div>';
+    setTimeout(()=>{
+      setProgress(4);showPP(4);
+      const sc=getScripts(),link=sc.length?sc[0].link:'https://drive.google.com/valzz-bot-bundle-v1';
+      document.getElementById('dl-txt').textContent=link;
+      document.getElementById('dl-btn').href=link;
+    },1000);
+  }else{
+    fb.innerHTML='<div class="al al-err">❌ Kode salah! Periksa video review kembali.</div>';
+    document.getElementById('ci').value='';
+    document.getElementById('ci').animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:300});
+  }
+}
+
+function cp(id,btn){
+  navigator.clipboard.writeText(document.getElementById(id).textContent);
+  const orig=btn.textContent;btn.textContent='✓ COPIED!';
+  setTimeout(()=>btn.textContent=orig,1500);
+}
+
+/* ── METODE CADANGAN ────────────────────────────────────────────
+   // GANTI LOGIKA FUNGSI-FUNGSI DI BAWAH SESUAI KEBUTUHAN
+   // doShortlink() → ganti URL shortlink (adf.ly, shorte.st, dll)
+   // verifyTg()    → integrasikan Telegram Bot API nyata
+─────────────────────────────────────────────────────────────── */
+function openSecondary(){showSS(1);openOv('ov-secondary')}
+function showSS(n){for(let i=1;i<=4;i++){const e=document.getElementById('ss'+i);if(e)e.className='mp'+(i===n?' on':'')}}
+
+function doShortlink(){
+  // GANTI URL SHORTLINK DI SINI
+  // Contoh: window.open('https://adf.ly/XXXXXX','_blank');
+  alert('🔗 Shortlink akan terbuka di tab baru.\n\nGanti URL di fungsi doShortlink() dalam kode!');
+}
+
+function verifyTg(){
+  // GANTI: panggil Telegram Bot API untuk verifikasi membership nyata
+  // Simulasi sukses:
+  showSS(4);
+}
+
+/* ── FEEDBACK ────────────────────────────────── */
+function setRating(v){
+  fbRate=v;
+  document.querySelectorAll('.star').forEach(s=>s.classList.toggle('on',+s.dataset.v<=v));
+}
+function submitFB(){
+  const name=document.getElementById('fb-name').value.trim()||'Anonim';
+  const comment=document.getElementById('fb-comment').value.trim();
+  const msg=document.getElementById('fb-msg');
+  if(!fbRate){msg.innerHTML='<div class="al al-err">⚠ Berikan rating terlebih dahulu.</div>';return}
+  if(!comment){msg.innerHTML='<div class="al al-err">⚠ Komentar tidak boleh kosong.</div>';return}
+  const fbs=getFB();fbs.push({name,rating:fbRate,comment,date:new Date().toLocaleString('id-ID')});
+  LS.set('vz1_feedback',fbs);
+  msg.innerHTML='<div class="al al-ok">✅ Terima kasih! Feedback telah terkirim.</div>';
+  document.getElementById('fb-name').value='';document.getElementById('fb-comment').value='';
+  fbRate=0;document.querySelectorAll('.star').forEach(s=>s.classList.remove('on'));
+  setTimeout(()=>closeOv('ov-fb'),1800);
+}
+
+/* ── OWNER ───────────────────────────────────── */
+function goOwner(){
+  document.getElementById('main-page').style.display='none';
+  document.getElementById('fbtn').style.display='none';
+  document.getElementById('owner-panel').style.display='block';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function exitOwner(){
+  document.getElementById('owner-panel').style.display='none';
+  document.getElementById('fbtn').style.display='flex';
+  document.getElementById('main-page').style.display='block';
+  document.getElementById('op-pw').value='';
+}
+function doLogin(){
+  if(document.getElementById('op-pw').value==='valzz'){
+    document.getElementById('op-login').style.display='none';
+    document.getElementById('op-dash').style.display='block';
+    renderDash();
+  }else{
+    document.getElementById('op-err').innerHTML='<div class="al al-err" style="margin-top:8px">❌ Password salah.</div>';
+    document.getElementById('op-pw').value='';
+    document.getElementById('op-pw').animate([{transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'none'}],{duration:280});
+  }
+}
+function doLogout(){
+  document.getElementById('op-login').style.display='block';
+  document.getElementById('op-dash').style.display='none';
+  document.getElementById('op-pw').value='';
+  document.getElementById('op-err').innerHTML='';
+}
+function renderDash(){renderStats();renderScripts();renderFeedbacks()}
+function renderStats(){
+  const sc=getScripts(),fb=getFB();
+  const avg=fb.length?(fb.reduce((a,b)=>a+b.rating,0)/fb.length).toFixed(1):'—';
+  document.getElementById('sg').innerHTML=`
+    <div class="stc"><div class="sv">${sc.length}</div><div class="sl">Total Script</div></div>
+    <div class="stc"><div class="sv">${fb.length}</div><div class="sl">Total Feedback</div></div>
+    <div class="stc"><div class="sv" style="color:#00ff88">${avg}</div><div class="sl">Rating Avg</div></div>
+    <div class="stc"><div class="sv" style="color:var(--bb)">v1</div><div class="sl">Versi</div></div>
+  `;
+}
+function renderScripts(){
+  const sc=getScripts(),g=document.getElementById('scg');
+  if(!sc.length){g.innerHTML='<div class="nd">Belum ada script.</div>';return}
+  g.innerHTML=sc.map((s,i)=>`
+    <div class="sc">
+      <div class="sc-name">${s.name}</div>
+      <span class="sc-badge">${s.type}</span>
+      <div class="sc-link">${s.link}</div>
+      <div class="sc-desc">${s.desc||''}</div>
+      <div class="sc-acts">
+        <button class="btn-sm btn-e" onclick="editScript(${i})">✏ Edit</button>
+        <button class="btn-sm btn-d" onclick="delScript(${i})">🗑</button>
+      </div>
+    </div>
+  `).join('');
+}
+function renderFeedbacks(){
+  const fbs=getFB(),el=document.getElementById('op-fbl');
+  if(!fbs.length){el.innerHTML='<div class="nd">Belum ada feedback dari user.</div>';return}
+  el.innerHTML=[...fbs].reverse().map(f=>`
+    <div class="fbi">
+      <div class="fbit"><span class="fb-nm">${f.name}</span><span class="fb-dt">${f.date}</span></div>
+      <div class="fb-st">${'★'.repeat(f.rating)}${'☆'.repeat(5-f.rating)}</div>
+      <div class="fb-cm">${f.comment}</div>
+    </div>
+  `).join('');
+}
+function saveScript(){
+  const name=document.getElementById('sn').value.trim(),type=document.getElementById('st').value;
+  const link=document.getElementById('sli').value.trim(),desc=document.getElementById('sd').value.trim();
+  if(!name||!link){alert('Nama dan link wajib diisi!');return}
+  const sc=getScripts(),idx=+document.getElementById('ei').value;
+  if(idx>=0)sc[idx]={name,type,link,desc};else sc.push({name,type,link,desc});
+  LS.set('vz1_scripts',sc);clearForm();renderDash();
+}
+function editScript(i){
+  const s=getScripts()[i];
+  document.getElementById('sn').value=s.name;document.getElementById('st').value=s.type;
+  document.getElementById('sli').value=s.link;document.getElementById('sd').value=s.desc||'';
+  document.getElementById('ei').value=i;
+  document.getElementById('sn').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function delScript(i){if(!confirm('Hapus script ini?'))return;const sc=getScripts();sc.splice(i,1);LS.set('vz1_scripts',sc);renderDash()}
+function clearForm(){['sn','sli','sd'].forEach(id=>document.getElementById(id).value='');document.getElementById('st').value='WhatsApp';document.getElementById('ei').value='-1'}
+function switchTab(id,btn){
+  document.querySelectorAll('.tc').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.tbtn').forEach(b=>b.classList.remove('on'));
+  document.getElementById(id).classList.add('on');btn.classList.add('on');
+}
+function resetFB(){if(!confirm('Hapus semua feedback?'))return;LS.del('vz1_feedback');renderDash()}
+function resetScripts(){if(!confirm('Hapus semua script?'))return;LS.del('vz1_scripts');renderDash()}
+function resetAll(){if(!confirm('RESET TOTAL semua data?\nTidak bisa dibatalkan!'))return;LS.del('vz1_feedback');LS.del('vz1_scripts');renderDash()}
+</script>
+</body>
+</html>
